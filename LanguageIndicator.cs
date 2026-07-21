@@ -15,6 +15,10 @@ public class LanguageIndicator : Form
 
     public LanguageIndicator()
     {
+        ShowInTaskbar = false;
+        WindowState = FormWindowState.Minimized;
+        Visible = false;
+
         _detector = new LanguageDetector();
         _detector.LanguageChanged += OnLanguageChanged;
 
