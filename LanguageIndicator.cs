@@ -7,6 +7,9 @@ namespace KeyboardIndicator;
 
 public class LanguageIndicator : Form
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool DestroyIcon(IntPtr handle);
+
     private readonly NotifyIcon _trayIcon;
     private readonly LanguageDetector _detector;
 
@@ -63,8 +66,11 @@ public class LanguageIndicator : Form
             }
         }
 
-        _trayIcon.Icon = Icon.FromHandle(bmp.GetHicon());
+        var hIcon = bmp.GetHicon();
+        _trayIcon.Icon = Icon.FromHandle(hIcon);
         _trayIcon.Text = $"Language: {language}";
+        bmp.Dispose();
+        DestroyIcon(hIcon);
     }
 
     protected override void Dispose(bool disposing)
