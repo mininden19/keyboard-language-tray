@@ -10,6 +10,13 @@ static class Program
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new LanguageIndicator());
+        try
+        {
+            Application.Run(new LanguageIndicator());
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Keyboard Indicator", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 }

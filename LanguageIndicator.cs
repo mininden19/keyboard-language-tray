@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace KeyboardIndicator;
@@ -12,6 +11,7 @@ public class LanguageIndicator : Form
 
     private readonly NotifyIcon _trayIcon;
     private readonly LanguageDetector _detector;
+    private readonly Font _font = new("Segoe UI", 12f, FontStyle.Bold);
 
     public LanguageIndicator()
     {
@@ -46,10 +46,14 @@ public class LanguageIndicator : Form
 
     private void OnLanguageChanged(string language)
     {
-        if (InvokeRequired)
-            Invoke(() => UpdateIcon(language));
-        else
-            UpdateIcon(language);
+        try
+        {
+            if (InvokeRequired)
+                Invoke(() => UpdateIcon(language));
+            else
+                UpdateIcon(language);
+        }
+        catch (ObjectDisposedException) { }
     }
 
     private void UpdateIcon(string language)
@@ -57,24 +61,25 @@ public class LanguageIndicator : Form
         var bmp = new Bitmap(32, 32);
         using (var g = Graphics.FromImage(bmp))
         {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Color.Transparent);
+            g.Clear(Color.Black);
 
-            using (var brush = new SolidBrush(Color.Black))
-            using (var font = new Font("Segoe UI", 12f, FontStyle.Bold))
+            using (var brush = new SolidBrush(Color.White))
             {
-                var size = g.MeasureString(language, font);
-                g.DrawString(language, font, brush,
+                var size = g.MeasureString(language, _font);
+                g.DrawString(language, _font, brush,
                     (32 - size.Width) / 2,
                     (32 - size.Height) / 2);
             }
         }
 
         var hIcon = bmp.GetHicon();
-        _trayIcon.Icon = Icon.FromHandle(hIcon);
-        _trayIcon.Text = $"Language: {language}";
+        if (hIcon != IntPtr.Zero)
+        {
+            _trayIcon.Icon = Icon.FromHandle(hIcon);
+            _trayIcon.Text = $"Language: {language}";
+            DestroyIcon(hIcon);
+        }
         bmp.Dispose();
-        DestroyIcon(hIcon);
     }
 
     protected override void Dispose(bool disposing)

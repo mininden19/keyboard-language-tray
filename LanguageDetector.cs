@@ -17,6 +17,7 @@ public class LanguageDetector : IDisposable
 
     private readonly System.Windows.Forms.Timer _timer;
     private bool _disposed;
+    private uint _lastLangId;
 
     public string CurrentLanguage { get; private set; } = "EN";
 
@@ -42,6 +43,9 @@ public class LanguageDetector : IDisposable
     private void UpdateLanguage()
     {
         uint langid = GetActiveLanguageId();
+        if (langid == _lastLangId) return;
+        _lastLangId = langid;
+
         string lang = langid switch
         {
             0x0409 => "EN",
@@ -49,18 +53,19 @@ public class LanguageDetector : IDisposable
             _ => $"0x{langid:X4}"
         };
 
-        if (lang != CurrentLanguage)
-        {
-            CurrentLanguage = lang;
-            LanguageChanged?.Invoke(lang);
-        }
+        CurrentLanguage = lang;
+        try { LanguageChanged?.Invoke(lang); }
+        catch { }
     }
 
     private static uint GetActiveLanguageId()
     {
         IntPtr hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero) return 0;
         uint threadId = GetWindowThreadProcessId(hwnd, out _);
+        if (threadId == 0) return 0;
         IntPtr layout = GetKeyboardLayout(threadId);
+        if (layout == IntPtr.Zero) return 0;
         return (uint)((long)layout & 0xFFFF);
     }
 
